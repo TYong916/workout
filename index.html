@@ -250,7 +250,7 @@ input:disabled{background:#e6e7f6;border-style:dashed;color:var(--mute)}
   </div>
 </section>
 
-<section class="px win" aria-labelledby="race-h">
+<section class="px win" aria-labelledby="race-h" id="race-sec">
   <div class="bar-t"><h2 id="race-h">단톡방 레이스</h2><span class="tag" id="race-tag">0명</span></div>
   <div class="run-in">
     <p class="note" style="margin:0">이번 달 운동한 날 기준 순위예요. 이름을 누르면 그 사람 캘린더를 볼 수 있어요.</p>
@@ -295,7 +295,7 @@ input:disabled{background:#e6e7f6;border-style:dashed;color:var(--mute)}
       <h3 id="c-h">2026년 12월</h3>
       <div><button type="button" class="pbtn" id="c-prev" aria-label="이전 달">◀</button><button type="button" class="pbtn t" id="c-today">오늘</button><button type="button" class="pbtn" id="c-next" aria-label="다음 달">▶</button></div>
     </div>
-    <div class="viewsel"><label for="v-sel">보는 사람</label><select id="v-sel"></select></div>
+    <div class="viewsel" id="viewsel"><label for="v-sel">보는 사람</label><select id="v-sel"></select></div>
     <div class="grid" id="cal"></div>
     <div class="key"><span><i class="sq"></i>운동함(분)</span><span><i class="ds"></i>기록만</span><span><i class="dot d"></i>배달</span><span><i class="dot r"></i>일반음료</span><span><i class="dot z"></i>제로음료</span></div>
     <p class="peek" id="peek" hidden></p>
@@ -373,11 +373,14 @@ footer{height:40px;border-top:4px solid var(--ink);background:repeating-conic-gr
         <label class="lb" for="ov-code" style="margin-top:14px">팀 코드</label>
         <input type="password" id="ov-code" autocomplete="off" placeholder="단톡방에서 받은 팀 코드">
         <p>방장이 정한 팀 코드를 입력해야 기록을 보고 저장할 수 있어요.</p>
+        <button type="button" class="btn save" id="ov-code-go" style="width:100%;margin-top:14px" hidden>입장 ▶</button>
       </div>
+      <div id="ov-namebox">
       <p id="ov-desc">누구로 플레이할까요? 처음이면 이름을 새로 입력하세요.</p>
       <div class="mems" id="ov-mems"></div>
       <label class="lb" for="ov-name" style="margin-top:16px">새 플레이어</label>
       <div class="newp"><input type="text" id="ov-name" maxlength="20" placeholder="이름 (단톡방에서 쓰는 이름)"><button type="button" class="pbtn" id="ov-go">시작 ▶</button></div>
+      </div>
       <p class="msg" id="ov-msg" role="status"></p>
     </div>
   </div>
@@ -390,6 +393,7 @@ const $=i=>document.getElementById(i);
 const CFG=window.APP_CONFIG||{};
 const API=String(CFG.SCRIPT_URL||'').trim();
 const DEMO=!API;
+const FIXED=String(CFG.PLAYER||'').replace(/\s+/g,' ').trim().slice(0,20);   // 고정 플레이어
 const K={me:'pw-me',code:'pw-code',demo:'pw-demo-v1',cache:'pw-cache-'};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const pad=n=>String(n).padStart(2,'0');
@@ -403,7 +407,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const key=(d,n)=>d+'|'+n;
 const now=new Date();
 
-let me=ls.get(K.me)||'', code=ls.get(K.code)||'', view=me;
+let me=FIXED||ls.get(K.me)||'', code=ls.get(K.code)||'', view=me;
 let recs={};      // "날짜|이름" → 기록
 let weights=[];   // 전체 기간 몸무게 {d,name,wt}
 let members=[];
@@ -669,6 +673,8 @@ $('c-today').addEventListener('click',()=>{const t=new Date(),mk=t.getFullYear()
 function openPicker(needCode){
   $('ov').hidden=false;
   $('codeBox').hidden=!needCode;
+  $('ov-namebox').hidden=!!FIXED;$('ov-code-go').hidden=!FIXED;
+  $('ov-h').textContent=FIXED?'TEAM CODE':'PLAYER SELECT';
   if(needCode)$('ov-code').value=code;
   $('ov-mems').innerHTML=members.map(n=>`<button type="button" class="pbtn" data-n="${esc(n)}">${esc(n)}</button>`).join('');
   $('ov-desc').textContent=members.length?'누구로 플레이할까요? 처음이면 아래에 이름을 새로 입력하세요.':'처음 오셨네요! 단톡방에서 쓰는 이름을 입력하세요.';
@@ -687,11 +693,14 @@ async function choose(name){
 }
 $('ov-mems').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)choose(b.dataset.n)});
 $('ov-go').addEventListener('click',()=>choose($('ov-name').value));
+$('ov-code-go').addEventListener('click',()=>choose(FIXED));
+$('ov-code').addEventListener('keydown',e=>{if(e.key==='Enter'&&FIXED){e.preventDefault();choose(FIXED)}});
 $('ov-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();choose($('ov-name').value)}});
 $('b-who').addEventListener('click',()=>openPicker(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&me&&$('codeBox').hidden)$('ov').hidden=true});
 
 /* ---------- 시작 ---------- */
+if(FIXED){$('b-who').hidden=true;$('race-sec').hidden=true;$('viewsel').hidden=true}
 $('who').textContent=me||'-';
 $('f-date').value=ymd(now);
 fill(ymd(now));render();
