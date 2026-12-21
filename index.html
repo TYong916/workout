@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운동 체크리스트</title>
+<meta name="description" content="단톡방이 함께 쓰는 픽셀게임 스타일 운동 체크리스트. 근력·유산소 시간, 배달음식, 음료, 월요일 몸무게를 기록하고 이번 달 운동한 날을 캘린더와 레이스로 확인해요.">
+<meta property="og:title" content="운동 체크리스트">
+<meta property="og:description" content="오늘 운동 기록하고, 단톡방 레이스에서 달려보자!">
+<meta property="og:image" content="hero.png">
+<link rel="icon" href="runner.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light;--ink:#241d4f;--ink2:#4a3f8a;--lav:#c9cdf7;--paper:#f8f8ff;--pink:#e2468c;--pink2:#ff7fb6;--blue:#6f80e4;--yel:#ffd93b;--org:#ff8a1f;--mute:#5d5791;--red:#e0263a;--vio:#7b5cff;--cyan:#7fe3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--lav);color:var(--ink);font:16px/1.6 "Galmuri11","Galmuri9",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:none}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:700}
+img{image-rendering:pixelated}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.6}
+:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.px{background:var(--paper);box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),8px 8px 0 4px rgba(36,29,79,.28)}
+.pbtn{border:0;background:#fff;font-weight:700;box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink),inset 0 -4px #d9dbf6}
+.pbtn:active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- 헤더 ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(#6474d2 0 26%,#7584da 26% 46%,#8a97e2 46% 64%,#a3adeb 64% 100%);color:#fff;padding-top:22px}
+.spark{position:absolute;width:14px;height:14px;animation:tw 1.6s steps(2) infinite}
+.spark:nth-of-type(2n){animation-delay:.8s}
+@keyframes tw{50%{opacity:.25}}
+.hrow{position:relative;display:grid;gap:14px;align-items:end}
+@media(min-width:760px){.hrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.hrow>div:first-child{padding-bottom:64px}}
+.over{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#e9ecff;align-items:center}
+.over b{color:var(--yel)}
+.who{display:inline-flex;align-items:center;gap:8px}
+.who button{font-size:13px;padding:2px 8px;min-height:30px;color:var(--ink)}
+.conn{display:inline-flex;align-items:center;gap:6px}
+.conn i{width:9px;height:9px;background:#9aa0ad;display:inline-block}
+.conn.on i{background:#5be08a}.conn.err i{background:var(--red)}.conn.demo i{background:var(--yel)}
+.title{margin-top:12px;font-size:clamp(34px,9vw,52px);line-height:1.05;color:var(--yel);letter-spacing:1px;text-shadow:3px 0 #3b1f5c,-3px 0 #3b1f5c,0 3px #3b1f5c,0 -3px #3b1f5c,3px 3px #3b1f5c,-3px 3px #3b1f5c,3px -3px #3b1f5c,-3px -3px #3b1f5c,0 7px #3b1f5c,3px 7px #3b1f5c,-3px 7px #3b1f5c}
+.title span{color:#fff}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 4px 8px}
+.hud div{background:var(--ink);box-shadow:0 -3px #fff,0 3px #fff,-3px 0 #fff,3px 0 #fff;padding:7px 8px 6px}
+.hud span{display:block;font-size:13px;color:var(--cyan)}
+.hud strong{display:block;font-size:clamp(18px,5vw,24px);color:#fff;white-space:nowrap}
+.hud .k strong{color:var(--yel)}
+@media(max-width:420px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage{position:relative;z-index:1;height:230px}
+.hero-pc{position:absolute;left:50%;bottom:0;width:170px;transform:translateX(-50%);animation:bob 1s steps(2) infinite}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+.bubble{position:absolute;left:calc(50% + 80px);top:0;max-width:170px;background:#fff;color:var(--ink);font-size:14px;padding:8px 10px;box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink)}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-12px;width:12px;height:9px;background:var(--ink);clip-path:polygon(0 0,100% 0,0 100%)}
+@media(max-width:520px){.hero-pc{left:34%;width:150px}.bubble{left:auto;right:0;max-width:140px}}
+.clouds{position:relative;display:block;width:100%;height:56px;margin-top:-56px}
+.floor{position:relative;height:52px;border-top:4px solid var(--ink);background:repeating-conic-gradient(var(--pink) 0 25%,var(--blue) 0 50%) 0 0/26px 26px}
+.coin{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#fff;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink);text-decoration:none;animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="spark" style="left:6%;top:18px" viewBox="0 0 7 7" aria-hidden="true"><path fill="#e9f6ff" d="M3 0h1v3h3v1H4v3H3V4H0V3h3z"/></svg>
+  <svg class="spark" style="left:42%;top:10px" viewBox="0 0 7 7" aria-hidden="true"><path fill="#7fe3ff" d="M3 0h1v3h3v1H4v3H3V4H0V3h3z"/></svg>
+  <svg class="spark" style="right:8%;top:40px" viewBox="0 0 7 7" aria-hidden="true"><path fill="#e9f6ff" d="M3 0h1v3h3v1H4v3H3V4H0V3h3z"/></svg>
+  <svg class="spark" style="right:30%;top:150px" viewBox="0 0 7 7" aria-hidden="true"><path fill="#7fe3ff" d="M3 0h1v3h3v1H4v3H3V4H0V3h3z"/></svg>
+  <svg class="spark" style="left:16%;top:230px" viewBox="0 0 7 7" aria-hidden="true"><path fill="#e9f6ff" d="M3 0h1v3h3v1H4v3H3V4H0V3h3z"/></svg>
+  <div class="wrap">
+    <div class="hrow">
+      <div>
+        <div class="over">
+          <span class="who">PLAYER · <b id="who">-</b><button type="button" class="pbtn" id="b-who">변경</button></span>
+          <span class="conn" id="conn"><i></i><span id="conn-t">연결 중…</span></span>
+        </div>
+        <h1 class="title">운동<br><span>체크리스트</span></h1>
+        <div class="hud">
+          <div class="k"><span id="h-lab">이번 달 운동</span><strong id="s-days">0일</strong></div>
+          <div><span>총 운동</span><strong id="s-total">0분</strong></div>
+          <div><span>배달음식</span><strong id="s-del">0회</strong></div>
+          <div><span>일반 음료</span><strong id="s-reg">0회</strong></div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="bubble" id="bubble" role="status">오늘 운동했어?</div>
+        <img class="hero-pc" src="hero.png" width="196" height="240" alt="메인 캐릭터">
+      </div>
+    </div>
+  </div>
+  <svg class="clouds" aria-hidden="true" preserveAspectRatio="none" shape-rendering="crispEdges">
+    <defs>
+      <pattern id="cb" width="160" height="56" patternUnits="userSpaceOnUse" x="60"><path fill="#d3d7fb" d="M0 36h12v-8h16v-8h20v8h14v-6h22v-10h18v10h12v8h20v6h26v20H0z"/></pattern>
+      <pattern id="cf" width="160" height="56" patternUnits="userSpaceOnUse"><path fill="#eef0ff" d="M0 42h10v-10h14v-6h18v8h22v-6h16v-8h22v8h14v10h20v-4h24v18H0z"/></pattern>
+    </defs>
+    <rect width="100%" height="56" fill="url(#cb)"/><rect width="100%" height="56" fill="url(#cf)"/>
+  </svg>
+  <div class="floor"><a class="coin" href="#form">▶ PRESS START · 오늘 기록하기</a></div>
+</header>
+
+<style>
+main.wrap{display:grid;gap:36px;padding-top:34px;padding-bottom:48px}
+@media(min-width:900px){main.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}#form{position:sticky;top:20px}}
+.win{padding:0 0 18px}
+.bar-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:9px 14px 8px;margin-bottom:6px}
+.bar-t h2{font-size:18px;color:var(--yel)}
+.bar-t h2::before{content:"▶ ";color:var(--pink2)}
+.in{padding:0 16px}
+.tag{font-size:13px;padding:2px 8px;background:#fff;color:var(--ink)}
+.tag.edit{background:var(--pink);color:#fff}
+.row{margin-top:16px}
+.lb{display:block;font-size:15px;font-weight:700;margin-bottom:8px}
+.hint{font-size:13px;color:var(--pink);margin-left:4px}
+.seg{display:flex;gap:12px;position:relative;padding:3px}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.seg label{flex:1;min-height:46px;display:grid;place-items:center;background:#fff;box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink),inset 0 -4px #d9dbf6;cursor:pointer;user-select:none;font-weight:700}
+.seg input:checked+label{background:var(--pink);color:#fff;box-shadow:0 -3px var(--ink),0 3px var(--ink),-3px 0 var(--ink),3px 0 var(--ink),inset 0 4px #b8306e;transform:translateY(2px)}
+.seg input:focus-visible+label{outline:3px dashed var(--pink);outline-offset:5px}
+.sub{margin-left:10px;padding-left:12px;border-left:4px dotted var(--pink)}
+input[type=date],input[type=number],input[type=text],input[type=password],select,textarea{width:100%;min-height:46px;font-size:16px;border:3px solid var(--ink);border-radius:0;background:#fff;padding:8px 10px}
+input:disabled{background:#e6e7f6;border-style:dashed;color:var(--mute)}
+.wtin{display:flex;align-items:center;gap:8px}
+.wtin span{font-weight:700}
+.note{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.mins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mins label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.tot{margin-top:14px;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;padding:10px 14px}
+.tot span{color:var(--cyan)}
+.tot output{font-size:30px;color:var(--yel);line-height:1}
+.acts{display:flex;gap:14px;margin-top:22px;padding:4px}
+.btn{min-height:52px;border:0;font-weight:700;font-size:18px;padding:0 18px;box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset 0 -5px rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 -4px var(--ink),0 4px var(--ink),-4px 0 var(--ink),4px 0 var(--ink),inset 0 5px rgba(0,0,0,.18)}
+.save{flex:1;background:var(--yel);color:var(--ink)}
+.del{background:#fff;color:var(--mute);font-size:15px}
+.del.arm{background:var(--red);color:#fff}
+.msg{min-height:22px;margin:12px 0 0;font-size:14px;color:var(--ink2)}
+.msg.err{color:var(--red)}
+.share{display:block;width:calc(100% - 8px);margin:10px 4px 0;background:var(--pink);color:#fff}
+#sh-out{margin-top:12px;min-height:200px;font-size:14px;line-height:1.5}
+</style>
+<main class="wrap">
+<section class="px win" id="form" aria-labelledby="f-h">
+  <div class="bar-t"><h2 id="f-h">오늘 기록</h2><span class="tag" id="f-tag">새 기록</span></div>
+  <form id="fm" class="in" novalidate>
+    <div class="row"><label class="lb" for="f-date">날짜</label><input type="date" id="f-date"></div>
+
+    <div class="row"><label class="lb" for="f-wt">몸무게 <span class="hint">월요일만</span></label>
+      <div class="wtin"><input type="number" id="f-wt" inputmode="decimal" step="0.1" min="20" max="300" placeholder="예: 72.5" aria-describedby="wtNote"><span>kg</span></div>
+      <p class="note" id="wtNote"></p>
+    </div>
+
+    <div class="row"><span class="lb">평일 / 주말</span>
+      <div class="seg" role="radiogroup" aria-label="평일 또는 주말">
+        <input type="radio" name="dt" id="dt-wd" value="평일"><label for="dt-wd">평일</label>
+        <input type="radio" name="dt" id="dt-we" value="주말"><label for="dt-we">주말</label>
+      </div>
+    </div>
+    <div class="row sub" id="shiftRow"><span class="lb">오늘 근무</span>
+      <div class="seg" role="radiogroup" aria-label="근무 형태">
+        <input type="radio" name="sh" id="sh-day" value="주간"><label for="sh-day">주간근무</label>
+        <input type="radio" name="sh" id="sh-night" value="야간"><label for="sh-night">야간근무</label>
+      </div>
+    </div>
+
+    <div class="row"><span class="lb">운동시간</span>
+      <div class="mins">
+        <div><label for="f-str">근력운동</label><select id="f-str"></select></div>
+        <div><label for="f-car">유산소</label><select id="f-car"></select></div>
+      </div>
+      <div class="tot"><span>총 운동시간</span><output id="f-total" for="f-str f-car">0분</output></div>
+    </div>
+
+    <div class="row"><span class="lb">배달음식</span>
+      <div class="seg" role="radiogroup" aria-label="배달음식 여부">
+        <input type="radio" name="dl" id="dl-n" value="no"><label for="dl-n">안 먹음</label>
+        <input type="radio" name="dl" id="dl-y" value="yes"><label for="dl-y">먹음</label>
+      </div>
+    </div>
+
+    <div class="row"><span class="lb">음료수</span>
+      <div class="seg" role="radiogroup" aria-label="음료수 여부">
+        <input type="radio" name="dr" id="dr-n" value="no"><label for="dr-n">안 마심</label>
+        <input type="radio" name="dr" id="dr-y" value="yes"><label for="dr-y">마심</label>
+      </div>
+    </div>
+    <div class="row sub" id="drinkRow"><span class="lb">음료 종류</span>
+      <div class="seg" role="radiogroup" aria-label="음료 종류">
+        <input type="radio" name="dk" id="dk-zero" value="zero"><label for="dk-zero">제로</label>
+        <input type="radio" name="dk" id="dk-reg" value="regular"><label for="dk-reg">일반</label>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button type="submit" class="btn save" id="b-save">저장 ▶</button>
+      <button type="button" class="btn del" id="b-del" hidden>삭제</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <button type="button" class="btn share" id="b-share" hidden>카톡 인증 복사 ▶</button>
+    <p class="note" id="sh-note">기록을 저장한 뒤 누르면, 단톡방에 붙여넣을 인증 문구가 복사돼요.</p>
+    <textarea id="sh-out" readonly hidden aria-label="카톡 인증 문구"></textarea>
+  </form>
+</section>
+
+<style>
+.side{display:grid;gap:36px}
+.run-in{padding:6px 16px 0}
+.cnt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt strong{font-size:32px;color:var(--pink);line-height:1}
+.cnt span{font-size:14px;color:var(--mute)}
+.lane{position:relative;height:96px;margin-top:6px;--p:0}
+.runner{position:absolute;bottom:0;width:78px;left:clamp(0px,calc(var(--p) * 100% - 39px),calc(100% - 78px));transition:left 1.4s steps(14)}
+.runner img{display:block;width:100%;height:auto;animation:hop .36s steps(2) infinite}
+@keyframes hop{50%{transform:translateY(-5px)}}
+.goal{position:absolute;right:-2px;bottom:0;width:22px;height:44px}
+.track{display:grid;gap:2px;background:var(--ink);padding:4px;box-shadow:0 4px 0 rgba(36,29,79,.25)}
+.track i{display:block;height:22px;background:#e3e5fa}
+.track i.f{background:var(--pink);box-shadow:inset 0 5px var(--pink2),inset 0 -4px #b8306e}
+.track i.w{background:var(--yel);box-shadow:inset 0 5px #fff0a0,inset 0 -4px var(--org)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.bkey{font-size:13px;color:var(--mute);margin:8px 0 0}
+.bkey i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border:2px solid var(--ink)}
+/* 레이스 */
+.race{display:grid;gap:10px;margin-top:14px}
+.ln{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3em;gap:8px;align-items:end;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.ln .nm{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:2px}
+.ln .ct{font-size:15px;color:var(--pink);text-align:right;padding-bottom:2px}
+.ln .tk{position:relative;height:58px;--p:0}
+.ln .tk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:#e3e5fa;border:3px solid var(--ink)}
+.ln .tk b{position:absolute;left:0;bottom:0;height:12px;width:calc(var(--p) * 100%);background:var(--pink);border:3px solid var(--ink);z-index:1;transition:width 1.4s steps(14)}
+.ln .tk img{position:absolute;bottom:8px;width:36px;z-index:2;left:clamp(0px,calc(var(--p) * 100% - 18px),calc(100% - 36px));transition:left 1.4s steps(14);animation:hop .36s steps(2) infinite}
+.ln.me .nm{color:var(--pink)}
+.ln.me .tk::after{background:#fff6c7}
+.ln.view .nm::before{content:"▶";color:var(--org);margin-right:2px}
+.race-empty{font-size:14px;color:var(--mute)}
+</style>
+<div class="side">
+<section class="px win" aria-labelledby="r-h">
+  <div class="bar-t"><h2 id="r-h">이번 달 운동한 날</h2><span class="tag" id="l-cnt">기록 0일</span></div>
+  <div class="run-in">
+    <div class="cnt"><strong id="r-n">0일</strong><span id="r-sub">/ 31일 · 0%</span></div>
+    <div class="lane" id="lane">
+      <svg class="goal" viewBox="0 0 11 22" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="2" height="22" fill="#241d4f"/><path d="M2 1h9v8H2z" fill="#fff"/><path d="M2 1h3v2H2zM8 1h3v2H8zM5 3h3v2H5zM2 5h3v2H2zM8 5h3v2H8zM5 7h3v2H5z" fill="#241d4f"/></svg>
+      <div class="runner" id="runner"><img src="runner.png" width="209" height="240" alt="달리는 캐릭터"></div>
+    </div>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <div class="ticks" id="ticks"><span>1일</span><span>31일</span></div>
+    <p class="bkey"><i style="background:var(--pink)"></i>운동한 날 수만큼 칠해져요 · <i style="background:var(--yel)"></i>오늘까지 진행</p>
+  </div>
+</section>
+
+<section class="px win" aria-labelledby="race-h">
+  <div class="bar-t"><h2 id="race-h">단톡방 레이스</h2><span class="tag" id="race-tag">0명</span></div>
+  <div class="run-in">
+    <p class="note" style="margin:0">이번 달 운동한 날 기준 순위예요. 이름을 누르면 그 사람 캘린더를 볼 수 있어요.</p>
+    <div class="race" id="race"></div>
+  </div>
+</section>
+
+<style>
+.cal-in{padding:6px 16px 0}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:4px;flex-wrap:wrap}
+.cal-nav h3{font-size:19px;white-space:nowrap}
+.cal-nav div{display:flex;gap:12px}
+.cal-nav button{min-width:44px;min-height:44px}
+.cal-nav .t{padding:0 10px;white-space:nowrap}
+.viewsel{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.viewsel select{width:auto;flex:1;min-height:40px;padding:4px 8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wk{font-size:13px;text-align:center;color:var(--mute);padding-bottom:2px}
+.wk:first-child{color:var(--red)}.wk:last-child{color:var(--blue)}
+.day{position:relative;min-height:60px;border:3px solid #c9cdf0;background:#fff;padding:4px 2px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:15px}
+.day .n{line-height:1.2}
+.day .m{font-size:13px;line-height:1.2}
+.day .dots{display:flex;gap:3px;margin-top:auto;min-height:8px}
+.dot{width:8px;height:8px}
+.dot.d{background:var(--red)}.dot.r{background:var(--vio)}.dot.z{box-shadow:inset 0 0 0 2px var(--vio)}
+.day.logged{border-style:dashed;border-color:var(--mute)}
+.day.worked{background:var(--pink);color:#fff;border-color:var(--ink);box-shadow:inset 0 4px var(--pink2)}
+.day.worked .dots:not(:empty){background:#fff;padding:2px}
+.day.today{border-color:var(--org);background-image:linear-gradient(var(--yel),var(--yel));background-size:100% 4px;background-repeat:no-repeat;background-position:bottom}
+.day.sel{outline:3px solid var(--ink);outline-offset:1px}
+.day.blank{background:transparent;border:0;pointer-events:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute);align-items:center}
+.key i{display:inline-block;vertical-align:-1px;margin-right:5px}
+.key .sq{width:12px;height:12px;background:var(--pink);border:2px solid var(--ink)}
+.key .ds{width:12px;height:12px;border:2px dashed var(--mute)}
+.peek{margin:12px 0 0;font-size:14px;background:#fff;border:3px solid var(--ink);padding:8px 10px}
+</style>
+<section class="px win" aria-labelledby="c-h">
+  <div class="bar-t"><h2>캘린더</h2><span class="tag" id="c-tag">12월</span></div>
+  <div class="cal-in">
+    <div class="cal-nav">
+      <h3 id="c-h">2026년 12월</h3>
+      <div><button type="button" class="pbtn" id="c-prev" aria-label="이전 달">◀</button><button type="button" class="pbtn t" id="c-today">오늘</button><button type="button" class="pbtn" id="c-next" aria-label="다음 달">▶</button></div>
+    </div>
+    <div class="viewsel"><label for="v-sel">보는 사람</label><select id="v-sel"></select></div>
+    <div class="grid" id="cal"></div>
+    <div class="key"><span><i class="sq"></i>운동함(분)</span><span><i class="ds"></i>기록만</span><span><i class="dot d"></i>배달</span><span><i class="dot r"></i>일반음료</span><span><i class="dot z"></i>제로음료</span></div>
+    <p class="peek" id="peek" hidden></p>
+  </div>
+</section>
+
+<style>
+.st-in{padding:6px 16px 0}
+.bar{display:flex;height:18px;background:#e3e5fa;border:3px solid var(--ink);margin:6px 0}
+.bar i{display:block}
+.bar .s{background:var(--pink)}.bar .c{background:var(--blue)}
+.bl{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);gap:8px;flex-wrap:wrap}
+.bl b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kv div{background:#fff;border:3px solid var(--ink);padding:8px 10px}
+.kv span{display:block;font-size:13px;color:var(--mute);word-break:keep-all}
+.kv strong{font-size:22px}
+.wts{margin-top:14px;background:var(--ink);color:#fff;padding:12px}
+.wth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wth span{font-size:13px;color:var(--cyan)}
+.wth strong{font-size:18px;color:var(--yel);word-break:keep-all}
+.wtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin-top:10px}
+.wtl div{border-top:3px solid var(--ink2);padding-top:6px;font-size:13px;color:#c9cdf7}
+.wtl div.on{border-color:var(--pink2)}
+.wtl b{display:block;font-size:16px;color:#fff}
+.list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.list li{background:#fff;border:3px solid var(--ink);padding:8px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.list li.click{cursor:pointer}
+.list li.click:hover{background:#fff4fa}
+.list .dd{font-size:16px}
+.list .ds2{font-size:14px;color:var(--mute);word-break:keep-all}
+.list .mm{color:var(--pink);font-size:17px}
+.list .fx{grid-column:2/4;font-size:13px;color:var(--mute);word-break:keep-all}
+.empty{color:var(--mute);font-size:15px;margin:14px 0 0}
+</style>
+<section class="px win" aria-labelledby="l-h">
+  <div class="bar-t"><h2 id="l-h">이번 달 기록</h2><span class="tag" id="avg-tag">평균 0분</span></div>
+  <div class="st-in">
+    <div class="bar" id="bar" aria-hidden="true"><i class="s" style="width:0"></i><i class="c" style="width:0"></i></div>
+    <div class="bl"><span>근력 <b id="s-str">0분</b></span><span>유산소 <b id="s-car">0분</b></span></div>
+    <div class="kv">
+      <div><span>주간근무일 운동</span><strong id="s-dw">0일</strong></div>
+      <div><span>야간근무일 운동</span><strong id="s-nw">0일</strong></div>
+      <div><span>주말 운동</span><strong id="s-we">0일</strong></div>
+    </div>
+    <div class="wts">
+      <div class="wth"><span>월요일 몸무게</span><strong id="s-wt">-</strong></div>
+      <div class="wtl" id="wtl"></div>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty">아직 이번 달 운동 기록이 없어요.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<style>
+footer{height:40px;border-top:4px solid var(--ink);background:repeating-conic-gradient(var(--pink) 0 25%,var(--blue) 0 50%) 0 0/20px 20px}
+/* 플레이어 선택 */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(36,29,79,.72);display:grid;place-items:center;padding:16px}
+.dlg{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:0 0 18px}
+.dlg .in p{font-size:14px;color:var(--mute);margin:12px 0 0}
+.mems{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;padding:3px}
+.mems button{min-height:44px;padding:0 14px}
+.newp{display:flex;gap:10px;margin-top:10px}
+.newp button{flex:none;min-height:46px;padding:0 14px;background:var(--yel)}
+</style>
+<footer aria-hidden="true"></footer>
+
+<div class="ov" id="ov" hidden>
+  <div class="px dlg" role="dialog" aria-modal="true" aria-labelledby="ov-h">
+    <div class="bar-t"><h2 id="ov-h">PLAYER SELECT</h2></div>
+    <div class="in">
+      <div id="codeBox" hidden>
+        <label class="lb" for="ov-code" style="margin-top:14px">팀 코드</label>
+        <input type="password" id="ov-code" autocomplete="off" placeholder="단톡방에서 받은 팀 코드">
+        <p>방장이 정한 팀 코드를 입력해야 기록을 보고 저장할 수 있어요.</p>
+      </div>
+      <p id="ov-desc">누구로 플레이할까요? 처음이면 이름을 새로 입력하세요.</p>
+      <div class="mems" id="ov-mems"></div>
+      <label class="lb" for="ov-name" style="margin-top:16px">새 플레이어</label>
+      <div class="newp"><input type="text" id="ov-name" maxlength="20" placeholder="이름 (단톡방에서 쓰는 이름)"><button type="button" class="pbtn" id="ov-go">시작 ▶</button></div>
+      <p class="msg" id="ov-msg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CFG=window.APP_CONFIG||{};
+const API=String(CFG.SCRIPT_URL||'').trim();
+const DEMO=!API;
+const K={me:'pw-me',code:'pw-code',demo:'pw-demo-v1',cache:'pw-cache-'};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parse(s));
+const W='일월화수목금토';
+const isMon=s=>okDate(s)&&parse(s).getDay()===1;
+const md=d=>(d.getMonth()+1)+'월 '+d.getDate()+'일';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(d,n)=>d+'|'+n;
+const now=new Date();
+
+let me=ls.get(K.me)||'', code=ls.get(K.code)||'', view=me;
+let recs={};      // "날짜|이름" → 기록
+let weights=[];   // 전체 기간 몸무게 {d,name,wt}
+let members=[];
+let vy=now.getFullYear(),vm=now.getMonth();
+let armT=null,busy=false,loadSeq=0;
+
+function clean(r){
+  if(!r||!okDate(r.d)||!r.name)return null;
+  const n=v=>Math.max(0,Math.min(600,Math.round(Number(v)||0)));
+  const str=n(r.str),car=n(r.car);
+  const w=parseFloat(r.wt),wt=isMon(r.d)&&w>=20&&w<=300?Math.round(w*10)/10:null;
+  return{d:r.d,name:String(r.name),wt,dayType:r.dayType==='주말'?'주말':'평일',shift:r.dayType==='주말'?null:(r.shift==='야간'?'야간':'주간'),str,car,total:str+car,del:!!r.del,drink:['zero','regular'].includes(r.drink)?r.drink:'none'};
+}
+const monthKey=()=>vy+'-'+pad(vm+1);
+
+/* ---------- 통신 ---------- */
+function timeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
+async function apiGet(params){
+  const u=API+(API.includes('?')?'&':'?')+new URLSearchParams({...params,code});
+  const r=await timeout(fetch(u,{redirect:'follow'}),20000);
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'error');
+  return j;
+}
+async function apiPost(body){
+  const r=await timeout(fetch(API,{method:'POST',redirect:'follow',body:JSON.stringify({...body,code})}),20000);
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'error');
+  return j;
+}
+/* 데모 모드: 이 브라우저에만 저장 */
+function demoAll(){try{return JSON.parse(ls.get(K.demo)||'[]').map(clean).filter(Boolean)}catch(e){return[]}}
+function demoSave(list){ls.set(K.demo,JSON.stringify(list))}
+
+function setConn(state,text){const c=$('conn');c.className='conn '+state;$('conn-t').textContent=text}
+
+function ingest(month,records,wts,mems){
+  for(const k in recs)if(k.startsWith(month))delete recs[k];
+  records.map(clean).filter(Boolean).forEach(r=>recs[key(r.d,r.name)]=r);
+  weights=(wts||[]).filter(w=>okDate(w.d)&&w.name&&isMon(w.d)&&+w.wt>0).map(w=>({d:w.d,name:String(w.name),wt:Math.round(+w.wt*10)/10}));
+  members=Array.isArray(mems)?mems.map(String):members;
+}
+async function load(){
+  const month=monthKey(),seq=++loadSeq;
+  if(DEMO){
+    const all=demoAll();
+    ingest(month,all.filter(r=>r.d.startsWith(month)),all.filter(r=>r.wt!=null),[...new Set([me,...all.map(r=>r.name)].filter(Boolean))]);
+    setConn('demo','데모 모드 · 이 기기에만 저장');
+    render();return;
+  }
+  // 캐시 먼저 보여주기
+  try{const c=JSON.parse(ls.get(K.cache+month)||'null');if(c)ingest(month,c.records,c.weights,c.members),render()}catch(e){}
+  setConn('','불러오는 중…');
+  try{
+    const j=await apiGet({action:'list',month});
+    if(seq!==loadSeq)return;
+    ingest(month,j.records,j.weights,j.members);
+    ls.set(K.cache+month,JSON.stringify({records:j.records,weights:j.weights,members:j.members}));
+    setConn('on','구글 시트 연결됨');
+    render();
+  }catch(e){
+    if(seq!==loadSeq)return;
+    if(e.message==='bad_code'){setConn('err','팀 코드 필요');openPicker(true);return}
+    setConn('err','연결 실패 · 새로고침 해주세요');
+  }
+}
+
+/* ---------- 폼 ---------- */
+const opts=Array.from({length:37},(_,i)=>i*5).map(m=>`<option value="${m}">${m}분</option>`).join('');
+$('f-str').innerHTML=opts;$('f-car').innerHTML=opts;
+const getR=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
+const setR=(n,v)=>{const e=document.querySelector(`input[name="${n}"][value="${v}"]`);if(e)e.checked=true};
+function vis(){$('shiftRow').hidden=getR('dt')==='주말';$('drinkRow').hidden=getR('dr')!=='yes'}
+function total(){$('f-total').textContent=((+$('f-str').value||0)+(+$('f-car').value||0))+'분'}
+function fill(d){
+  const r=recs[key(d,me)],dt=parse(d),we=dt.getDay()===0||dt.getDay()===6;
+  setR('dt',r?r.dayType:(we?'주말':'평일'));
+  setR('sh',r&&r.shift?r.shift:'주간');
+  $('f-str').value=String(r?Math.min(180,r.str-r.str%5):0);
+  $('f-car').value=String(r?Math.min(180,r.car-r.car%5):0);
+  setR('dl',r&&r.del?'yes':'no');
+  setR('dr',r&&r.drink!=='none'?'yes':'no');
+  setR('dk',r&&r.drink==='regular'?'regular':'zero');
+  const mon=dt.getDay()===1,wi=$('f-wt');
+  wi.disabled=!mon;wi.value=mon&&r&&r.wt!=null?String(r.wt):'';
+  wi.placeholder=mon?'예: 72.5':'월요일에만 입력';
+  if(mon)$('wtNote').textContent='매주 월요일 아침 같은 조건에서 재면 비교가 정확해요.';
+  else{const nx=new Date(dt);nx.setDate(dt.getDate()+((8-dt.getDay())%7||7));$('wtNote').textContent='몸무게는 월요일에만 기록할 수 있어요. 다음 기록일: '+md(nx)+' (월)'}
+  $('f-h').textContent=(d===ymd(new Date())?'오늘':md(dt)+' ('+W[dt.getDay()]+')')+' 기록';
+  $('f-tag').textContent=r?'저장된 기록 수정':'새 기록';
+  $('f-tag').className='tag'+(r?' edit':'');
+  $('b-del').hidden=!r;disarm();
+  $('b-share').hidden=!r;$('sh-note').hidden=!!r;$('sh-out').hidden=true;
+  vis();total();
+}
+function disarm(){clearTimeout(armT);$('b-del').classList.remove('arm');$('b-del').textContent='삭제'}
+function say(t,err){$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')}
+function setBusy(b,label){busy=b;$('b-save').disabled=b;$('b-del').disabled=b;if(label)$('b-save').textContent=label}
+
+/* ---------- 계산 ---------- */
+function monthRecs(name){const pre=monthKey()+'-';return Object.values(recs).filter(r=>r.name===name&&r.d.startsWith(pre)).sort((a,b)=>a.d<b.d?-1:1)}
+function wtOf(name){return weights.filter(w=>w.name===name).sort((a,b)=>a.d<b.d?-1:1)}
+
+function stats(){
+  const rs=monthRecs(view),wk=rs.filter(r=>r.total>0);
+  const sum=k=>wk.reduce((a,r)=>a+r[k],0);
+  const tot=sum('total'),s=sum('str'),c=sum('car');
+  const isCur=vy===now.getFullYear()&&vm===now.getMonth();
+  const who=view===me?'':view+' · ';
+  const mlab=isCur?'이번 달':(vm+1)+'월';
+  $('h-lab').textContent=who+mlab+' 운동';
+  $('s-days').textContent=wk.length+'일';
+  $('s-total').textContent=tot.toLocaleString()+'분';
+  $('s-del').textContent=rs.filter(r=>r.del).length+'회';
+  $('s-reg').textContent=rs.filter(r=>r.drink==='regular').length+'회';
+  $('avg-tag').textContent='평균 '+(wk.length?Math.round(tot/wk.length):0)+'분';
+  $('r-h').textContent=who+mlab+' 운동한 날';
+  $('l-h').textContent=who+mlab+' 기록';
+  $('l-cnt').textContent='기록 '+rs.length+'일';
+  $('s-str').textContent=s+'분';$('s-car').textContent=c+'분';
+  const bar=$('bar').children;bar[0].style.width=(tot?s/tot*100:0)+'%';bar[1].style.width=(tot?c/tot*100:0)+'%';
+  $('s-dw').textContent=wk.filter(r=>r.shift==='주간').length+'일';
+  $('s-nw').textContent=wk.filter(r=>r.shift==='야간').length+'일';
+  $('s-we').textContent=wk.filter(r=>r.dayType==='주말').length+'일';
+
+  const days=new Date(vy,vm+1,0).getDate(),n=wk.length;
+  const past=isCur?now.getDate():(new Date(vy,vm,1)<now?days:0);
+  $('r-n').textContent=n+'일';
+  $('r-sub').textContent='/ '+days+'일 · '+Math.round(n/days*100)+'%';
+  $('track').style.gridTemplateColumns=`repeat(${days},minmax(0,1fr))`;
+  $('track').innerHTML=Array.from({length:days},(_,i)=>`<i class="${i<n?'f':(i<past?'w':'')}"></i>`).join('');
+  $('ticks').innerHTML=`<span>1일</span><span>${Math.ceil(days/2)}일</span><span>${days}일</span>`;
+  requestAnimationFrame(()=>$('lane').style.setProperty('--p',String(n/days)));
+
+  const all=wtOf(view),pre=monthKey()+'-',inM=all.filter(w=>w.d.startsWith(pre)),last=inM[inM.length-1];
+  if(last){const prev=all[all.indexOf(last)-1],df=prev?Math.round((last.wt-prev.wt)*10)/10:null;
+    $('s-wt').textContent=last.wt.toFixed(1)+'kg'+(df==null?'':' · 직전 대비 '+(df>0?'+':'')+df.toFixed(1)+'kg')}
+  else $('s-wt').textContent='기록 없음';
+  const mons=[];for(let d=1;d<=days;d++){const x=new Date(vy,vm,d);if(x.getDay()===1)mons.push(ymd(x))}
+  $('wtl').innerHTML=mons.map(k=>{const w=all.find(q=>q.d===k),x=parse(k);return`<div class="${w?'on':''}">${x.getMonth()+1}.${x.getDate()}<b>${w?w.wt.toFixed(1):'–'}</b></div>`}).join('');
+
+  const fx=r=>[r.wt!=null?'몸무게 '+r.wt.toFixed(1)+'kg':'',r.del?'배달음식':'',r.drink==='regular'?'일반음료':r.drink==='zero'?'제로음료':''].filter(Boolean).join(' · ')||'배달·음료 없음';
+  const mine=view===me;
+  $('list').innerHTML=wk.map(r=>{const d=parse(r.d);return`<li data-d="${r.d}" ${mine?'class="click" tabindex="0"':''}><span class="dd">${d.getMonth()+1}.${d.getDate()} (${W[d.getDay()]})</span><span class="ds2">${r.dayType==='주말'?'주말':r.shift+'근무'} · 근력 ${r.str} + 유산소 ${r.car}</span><span class="mm">${r.total}분</span><span class="fx">${fx(r)}</span></li>`}).join('');
+  $('empty').hidden=wk.length>0;
+
+  const tr=recs[key(ymd(new Date()),me)],mn=monthRecs(me).filter(r=>r.total>0).length;
+  $('bubble').textContent=!me?'플레이어를 골라줘!':tr?(tr.total>0?`오늘 ${tr.total}분 클리어!`:'기록 완료! 내일은 운동하자'):(mn?`이번 달 ${mn}일째! 오늘도 가자`:'오늘 운동했어?');
+}
+function race(){
+  const days=new Date(vy,vm+1,0).getDate();
+  const names=[...new Set([...members,me].filter(Boolean))];
+  const rows=names.map(n=>({n,c:monthRecs(n).filter(r=>r.total>0).length})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n));
+  $('race-tag').textContent=rows.length+'명';
+  $('race').innerHTML=rows.length?rows.map((r,i)=>`<button type="button" class="ln${r.n===me?' me':''}${r.n===view?' view':''}" data-n="${esc(r.n)}" aria-label="${esc(r.n)} ${r.c}일, 캘린더 보기"><span class="nm">${i+1}. ${esc(r.n)}</span><span class="tk" style="--p:0" data-p="${r.c/days}"><b></b><img src="runner.png" alt=""></span><span class="ct">${r.c}일</span></button>`).join(''):'<p class="race-empty">아직 참가자가 없어요.</p>';
+  requestAnimationFrame(()=>document.querySelectorAll('#race .tk').forEach(t=>t.style.setProperty('--p',t.dataset.p)));
+}
+function viewSel(){
+  const names=[...new Set([me,...members].filter(Boolean))];
+  if(view&&!names.includes(view))names.push(view);
+  $('v-sel').innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}${n===me?' (나)':''}</option>`).join('');
+  $('v-sel').value=view;
+}
+function cal(){
+  $('c-h').textContent=vy+'년 '+(vm+1)+'월';
+  $('c-tag').textContent=(vm+1)+'월';
+  const first=new Date(vy,vm,1).getDay(),days=new Date(vy,vm+1,0).getDate(),td=ymd(new Date()),sel=view===me?$('f-date').value:'';
+  let h=W.split('').map(w=>`<div class="wk">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="day blank"></div>';
+  for(let d=1;d<=days;d++){
+    const k=vy+'-'+pad(vm+1)+'-'+pad(d),r=recs[key(k,view)];
+    const cls=['day',r?(r.total>0?'worked':'logged'):'',k===td?'today':'',k===sel?'sel':''].filter(Boolean).join(' ');
+    const dots=r?(r.del?'<i class="dot d"></i>':'')+(r.drink==='regular'?'<i class="dot r"></i>':r.drink==='zero'?'<i class="dot z"></i>':''):'';
+    const lab=`${vm+1}월 ${d}일`+(r?(r.total>0?` 운동 ${r.total}분`:' 기록만'):'');
+    h+=`<button type="button" class="${cls}" data-d="${k}" aria-label="${lab}"><span class="n">${d}</span><span class="m">${r&&r.total>0?r.total:''}</span><span class="dots">${dots}</span></button>`;
+  }
+  $('cal').innerHTML=h;
+}
+function render(){viewSel();cal();stats();race()}
+
+function pick(d){
+  $('f-date').value=d;fill(d);cal();
+  if(innerWidth<900)$('form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function peek(d){
+  const r=recs[key(d,view)],x=parse(d),p=$('peek');p.hidden=false;
+  p.textContent=r?`${view} · ${md(x)} (${W[x.getDay()]}) — ${r.total>0?`근력 ${r.str} + 유산소 ${r.car} = ${r.total}분`:'운동 없음'} · 배달 ${r.del?'O':'X'} · 음료 ${r.drink==='regular'?'일반':r.drink==='zero'?'제로':'X'}${r.wt!=null?' · '+r.wt.toFixed(1)+'kg':''}`:`${view} · ${md(x)} 기록 없음`;
+}
+
+/* ---------- 저장/삭제 ---------- */
+$('f-date').addEventListener('change',()=>{const d=$('f-date').value;if(okDate(d)){const x=parse(d),mk=x.getFullYear()!==vy||x.getMonth()!==vm;vy=x.getFullYear();vm=x.getMonth();view=me;fill(d);render();if(mk)load().then(()=>fill(d))}});
+$('fm').addEventListener('change',e=>{if(e.target.id!=='f-date'){vis();total()}});
+$('fm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  if(!me){openPicker();return}
+  const d=$('f-date').value;if(!okDate(d)){say('날짜를 선택해주세요.',1);return}
+  const wv=$('f-wt').value.trim(),wn=parseFloat(wv);
+  if(isMon(d)&&wv&&!(wn>=20&&wn<=300)){say('몸무게는 20~300kg 사이 숫자로 입력해주세요.',1);$('f-wt').focus();return}
+  const r=clean({d,name:me,wt:isMon(d)?wv:null,dayType:getR('dt'),shift:getR('sh'),str:$('f-str').value,car:$('f-car').value,del:getR('dl')==='yes',drink:getR('dr')==='yes'?getR('dk'):'none'});
+  setBusy(true,'저장 중…');say('');
+  try{
+    let saved=r;
+    if(DEMO){const all=demoAll().filter(q=>!(q.d===d&&q.name===me));all.push(r);demoSave(all)}
+    else saved=clean((await apiPost({action:'save',record:r})).record)||r;
+    recs[key(d,me)]=saved;
+    weights=weights.filter(w=>!(w.d===d&&w.name===me));if(saved.wt!=null)weights.push({d,name:me,wt:saved.wt});
+    if(!members.includes(me))members.push(me);
+    const x=parse(d);vy=x.getFullYear();vm=x.getMonth();view=me;
+    fill(d);render();
+    say(`${md(x)} 기록을 저장했어요`+(saved.total>0?` · 운동 ${saved.total}분`:''));
+  }catch(err){
+    say(err.message==='bad_code'?'팀 코드가 맞지 않아요.':'저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.',1);
+    if(err.message==='bad_code')openPicker(true);
+  }finally{setBusy(false,'저장 ▶')}
+});
+$('b-del').addEventListener('click',async()=>{
+  const b=$('b-del');if(busy)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 삭제';armT=setTimeout(disarm,3500);return}
+  const d=$('f-date').value;setBusy(true);
+  try{
+    if(DEMO)demoSave(demoAll().filter(q=>!(q.d===d&&q.name===me)));
+    else await apiPost({action:'delete',d,name:me});
+    delete recs[key(d,me)];weights=weights.filter(w=>!(w.d===d&&w.name===me));
+    fill(d);render();say('기록을 삭제했어요.');
+  }catch(err){say('삭제하지 못했어요. 다시 시도해주세요.',1);disarm()}
+  finally{setBusy(false)}
+});
+
+/* ---------- 카톡 인증 ---------- */
+function shareText(d){
+  const r=recs[key(d,me)];if(!r)return'';
+  const x=parse(d),y=x.getFullYear(),m=x.getMonth(),days=new Date(y,m+1,0).getDate(),pre=y+'-'+pad(m+1)+'-';
+  const upTo=Object.values(recs).filter(q=>q.name===me&&q.d.startsWith(pre)&&q.d<=d&&q.total>0).length;
+  const blocks=Math.round(upTo/days*10);
+  const L=['🎮 '+me+' 운동 인증 | '+md(x)+' ('+W[x.getDay()]+')','━━━━━━━━━━━━━━'];
+  L.push(r.total>0?`💪 근력 ${r.str}분 + 🏃 유산소 ${r.car}분\n⏱ 총 ${r.total}분 CLEAR!`:'😴 운동 쉬는 날');
+  L.push('📅 '+(r.dayType==='주말'?'주말':'평일 · '+r.shift+'근무'));
+  L.push('🍔 배달 '+(r.del?'O':'X')+' · 🥤 음료 '+(r.drink==='regular'?'일반':r.drink==='zero'?'제로':'X'));
+  if(r.wt!=null){const pw=wtOf(me).filter(w=>w.d<d).pop();const df=pw?Math.round((r.wt-pw.wt)*10)/10:null;L.push('⚖️ 몸무게 '+r.wt.toFixed(1)+'kg'+(df==null?'':' ('+(df>0?'+':'')+df.toFixed(1)+')'))}
+  L.push('━━━━━━━━━━━━━━');
+  L.push(`${m+1}월 진행 ${'■'.repeat(blocks)}${'□'.repeat(10-blocks)} ${upTo}/${days}일`);
+  L.push('▶ 체크리스트 '+location.href.split('#')[0]);
+  return L.join('\n');
+}
+$('b-share').addEventListener('click',async()=>{
+  const t=shareText($('f-date').value);if(!t)return;
+  try{await navigator.clipboard.writeText(t);$('sh-out').hidden=true;say('인증 문구를 복사했어요! 단톡방에 붙여넣기 하세요.')}
+  catch(e){const o=$('sh-out');o.hidden=false;o.value=t;o.focus();o.select();say('자동 복사가 막혀 있어요. 아래 문구를 길게 눌러 복사해주세요.')}
+});
+
+/* ---------- 보기·이동 ---------- */
+$('cal').addEventListener('click',e=>{const b=e.target.closest('.day[data-d]');if(!b)return;if(view===me){$('peek').hidden=true;pick(b.dataset.d)}else peek(b.dataset.d)});
+$('list').addEventListener('click',e=>{const li=e.target.closest('li.click[data-d]');if(li)pick(li.dataset.d)});
+$('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li.click[data-d]');if(li)pick(li.dataset.d)}});
+$('race').addEventListener('click',e=>{const b=e.target.closest('.ln[data-n]');if(!b)return;view=b.dataset.n;$('peek').hidden=true;render();$('cal').scrollIntoView({behavior:'smooth',block:'center'})});
+$('v-sel').addEventListener('change',()=>{view=$('v-sel').value;$('peek').hidden=true;render()});
+const go=dm=>{vm+=dm;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}$('peek').hidden=true;render();load()};
+$('c-prev').addEventListener('click',()=>go(-1));
+$('c-next').addEventListener('click',()=>go(1));
+$('c-today').addEventListener('click',()=>{const t=new Date(),mk=t.getFullYear()!==vy||t.getMonth()!==vm;vy=t.getFullYear();vm=t.getMonth();view=me;pick(ymd(t));render();if(mk)load()});
+
+/* ---------- 플레이어 선택 ---------- */
+function openPicker(needCode){
+  $('ov').hidden=false;
+  $('codeBox').hidden=!needCode;
+  if(needCode)$('ov-code').value=code;
+  $('ov-mems').innerHTML=members.map(n=>`<button type="button" class="pbtn" data-n="${esc(n)}">${esc(n)}</button>`).join('');
+  $('ov-desc').textContent=members.length?'누구로 플레이할까요? 처음이면 아래에 이름을 새로 입력하세요.':'처음 오셨네요! 단톡방에서 쓰는 이름을 입력하세요.';
+  $('ov-msg').textContent='';
+  setTimeout(()=>(needCode?$('ov-code'):members.length?$('ov-mems').querySelector('button'):$('ov-name'))?.focus(),30);
+}
+async function choose(name){
+  name=String(name||'').replace(/\s+/g,' ').trim().replace(/^[=+\-@']+/,'');
+  if(!name||name.length>20){$('ov-msg').textContent='이름은 1~20자로 입력해주세요.';return}
+  if(!$('codeBox').hidden){
+    code=$('ov-code').value.trim();ls.set(K.code,code);
+    try{await apiGet({action:'list',month:monthKey()})}catch(e){$('ov-msg').textContent=e.message==='bad_code'?'팀 코드가 맞지 않아요.':'연결하지 못했어요. 다시 시도해주세요.';return}
+  }
+  me=name;view=me;ls.set(K.me,me);$('who').textContent=me;$('ov').hidden=true;
+  fill($('f-date').value);render();load();
+}
+$('ov-mems').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)choose(b.dataset.n)});
+$('ov-go').addEventListener('click',()=>choose($('ov-name').value));
+$('ov-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();choose($('ov-name').value)}});
+$('b-who').addEventListener('click',()=>openPicker(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&me&&$('codeBox').hidden)$('ov').hidden=true});
+
+/* ---------- 시작 ---------- */
+$('who').textContent=me||'-';
+$('f-date').value=ymd(now);
+fill(ymd(now));render();
+load().then(()=>{if(!me&&$('ov').hidden)openPicker(false);else fill($('f-date').value)});
+}
+</script>
+</body>
+</html>
